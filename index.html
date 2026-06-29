@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Ilha Manobra</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --roxo:#5A0A8C;
+    --roxo-vivo:#9A1FE0;
+    --laranja:#C05000;
+    --laranja-vivo:#E87820;
+    --verde:#1A7A3C;
+    --verde-vivo:#28A85A;
+    --tinta:#1A1626;
+    --nevoa:#6B6478;
+    --papel:#F4F2F8;
+    --card:#FFFFFF;
+    --borda:#E7E1F0;
+    --ok:#12A37B;
+    --erro:#E5484D;
+    --grad:linear-gradient(135deg,#5A0A8C 0%,#9A1FE0 100%);
+    --grad-laranja:linear-gradient(135deg,#C05000 0%,#E87820 100%);
+    --grad-verde:linear-gradient(135deg,#1A7A3C 0%,#28A85A 100%);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--papel);
+    color:var(--tinta);
+    font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+    font-size:16px;line-height:1.45;
+    padding-bottom:40px;
+  }
+  h1,h2,.brand{font-family:"Sora",-apple-system,system-ui,sans-serif}
+  .hide{display:none!important}
+
+  /* Header */
+  .topo{
+    color:#fff;
+    padding:calc(env(safe-area-inset-top,0px) + 26px) 22px 30px;
+    border-radius:0 0 26px 26px;
+  }
+  .topo-roxo{ background:var(--grad); box-shadow:0 10px 30px -12px rgba(90,10,140,.5); }
+  .topo-laranja{ background:var(--grad-laranja); box-shadow:0 10px 30px -12px rgba(192,80,0,.5); }
+  .topo-verde{ background:var(--grad-verde); box-shadow:0 10px 30px -12px rgba(26,122,60,.5); }
+  .topo-azul{ background:linear-gradient(135deg,#1d4ed8 0%,#2563eb 100%); box-shadow:0 10px 30px -12px rgba(29,78,216,.5); }
+  .id-av-azul{ background:rgba(37,99,235,.15); color:#2563eb; }
+  .btn-azul{ background:linear-gradient(135deg,#1d4ed8,#2563eb) !important; }
+  .btn-azul:active{ opacity:.88; }
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.78;display:flex;align-items:center;gap:8px}
+  .brand{font-size:27px;font-weight:700;margin-top:6px;letter-spacing:-.02em}
+  .sub{font-size:14px;opacity:.85;margin-top:2px}
+  .sig{width:18px;height:18px;flex:0 0 auto}
+
+  .wrap{padding:18px 16px 0;max-width:520px;margin:0 auto}
+
+  /* Cartão de identidade */
+  .id-card{
+    background:var(--card);border:1px solid var(--borda);border-radius:18px;
+    padding:16px;margin-top:-20px;position:relative;
+    box-shadow:0 8px 24px -16px rgba(26,22,38,.35);
+  }
+  .id-row{display:flex;align-items:center;gap:13px}
+  .id-av{
+    width:44px;height:44px;border-radius:50%;flex:0 0 auto;
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-family:"Sora";font-weight:700;font-size:17px;
+  }
+  .id-av-roxo{ background:var(--grad); }
+  .id-av-laranja{ background:var(--grad-laranja); }
+  .id-nome{font-family:"Sora";font-weight:600;font-size:17px;line-height:1.2}
+  .id-tag{font-size:12px;color:var(--nevoa);margin-top:2px}
+  .id-chain{display:flex;flex-direction:column;gap:8px;margin-top:13px}
+  .chip-info{background:var(--papel);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.3}
+  .chip-info .k{color:var(--nevoa);display:block;font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+  .chip-info .v{display:block;font-weight:600;white-space:normal;word-break:break-word}
+
+  /* Menu */
+  .menu-grid{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+  .menu-card{
+    background:var(--card);border:1.5px solid var(--borda);border-radius:18px;
+    padding:20px 18px;display:flex;align-items:center;gap:16px;
+    cursor:pointer;transition:border-color .15s, box-shadow .15s;
+    text-align:left;width:100%;font-family:inherit;
+  }
+  .menu-card:active{box-shadow:0 0 0 3px rgba(154,31,224,.13)}
+  .menu-card-roxo:active{border-color:var(--roxo-vivo)}
+  .menu-card-laranja:active{border-color:var(--laranja-vivo)}
+  .menu-card-verde:active{border-color:var(--verde-vivo)}
+  .menu-card-azul{border-color:rgba(37,99,235,.3)}
+  .menu-card-azul:active{border-color:#2563eb}
+  .menu-icone-azul{background:rgba(37,99,235,.12)}
+  .menu-icone{
+    width:52px;height:52px;border-radius:14px;flex:0 0 auto;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .menu-icone-roxo{ background:rgba(154,31,224,.1); }
+  .menu-icone-laranja{ background:rgba(232,120,32,.12); }
+  .menu-icone-verde{ background:rgba(40,168,90,.12); }
+  .menu-titulo{font-family:"Sora";font-weight:700;font-size:16px;line-height:1.2}
+  .menu-desc{font-size:13px;color:var(--nevoa);margin-top:3px;line-height:1.4}
+  .menu-seta{margin-left:auto;flex:0 0 auto;color:var(--nevoa)}
+
+  /* Form */
+  .secao-tit{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--nevoa);margin:24px 4px 10px;font-weight:600}
+  .campo{margin-bottom:14px}
+  .campo label{display:block;font-size:13.5px;font-weight:600;margin:0 0 7px 2px;color:var(--tinta)}
+  .campo input{
+    width:100%;border:1.5px solid var(--borda);background:var(--card);
+    border-radius:13px;padding:14px 15px;font-size:16px;color:var(--tinta);
+    font-family:inherit;transition:border-color .15s,box-shadow .15s;
+  }
+  .campo input:focus{outline:none;border-color:var(--roxo-vivo);box-shadow:0 0 0 3px rgba(154,31,224,.13)}
+  .campo.invalido input,.campo.invalido .grid,.campo.invalido .seg,.campo.invalido .foto-area{box-shadow:0 0 0 2px var(--erro)}
+  .campo.invalido label{color:var(--erro)}
+
+  /* Segmented */
+  .seg{display:flex;background:var(--card);border:1.5px solid var(--borda);border-radius:13px;padding:4px;gap:4px}
+  .seg button{
+    flex:1;border:0;background:transparent;border-radius:10px;padding:11px 6px;
+    font-size:14px;font-weight:600;color:var(--nevoa);font-family:inherit;cursor:pointer;transition:.15s;line-height:1.2;
+  }
+  .seg-roxo button[aria-pressed="true"]{ background:var(--grad);color:#fff; }
+  .seg-laranja button[aria-pressed="true"]{ background:var(--grad-laranja);color:#fff; }
+
+  /* Grid de contagem */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .grid button{
+    border:1.5px solid var(--borda);background:var(--card);border-radius:12px;padding:13px;
+    font-size:15px;font-weight:600;color:var(--tinta);font-family:inherit;cursor:pointer;transition:.15s;
+  }
+  .grid button[aria-pressed="true"]{border-color:var(--roxo-vivo);background:rgba(154,31,224,.08);color:var(--roxo)}
+
+  /* Foto */
+  .foto-area{
+    border:1.5px dashed var(--borda);border-radius:13px;background:var(--card);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;padding:24px 16px;cursor:pointer;transition:border-color .15s;
+    position:relative;overflow:hidden;min-height:140px;
+  }
+  .foto-area input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+  .foto-icone{width:40px;height:40px;border-radius:50%;background:rgba(192,80,0,.1);display:flex;align-items:center;justify-content:center}
+  .foto-txt{font-size:14px;font-weight:600;color:var(--nevoa);text-align:center}
+  .foto-sub{font-size:12px;color:var(--nevoa);opacity:.7;text-align:center}
+  .foto-preview{width:100%;max-height:220px;object-fit:cover;border-radius:10px;display:none}
+
+  /* Banner de erro */
+  .banner{background:#FDECEC;color:#A11;border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px;display:flex;gap:9px;align-items:flex-start}
+
+  /* Botões */
+  .btn{
+    width:100%;border:0;border-radius:14px;padding:16px;font-size:16px;font-weight:700;
+    font-family:"Sora";color:#fff;background:var(--grad);cursor:pointer;margin-top:8px;
+  }
+  .btn-laranja{ background:var(--grad-laranja); }
+  .btn[disabled]{opacity:.5}
+
+  /* Cadastro */
+  .busca{position:relative;margin-top:6px}
+  .busca input{width:100%;border:1.5px solid var(--borda);border-radius:13px;padding:14px 15px;font-size:16px;font-family:inherit}
+  .busca input:focus{outline:none;border-color:var(--roxo-vivo);box-shadow:0 0 0 3px rgba(154,31,224,.13)}
+  .lista{margin-top:10px;max-height:46vh;overflow-y:auto;border:1px solid var(--borda);border-radius:14px;background:var(--card)}
+  .lista button{
+    width:100%;text-align:left;border:0;border-bottom:1px solid var(--borda);background:transparent;
+    padding:14px 15px;font-size:15px;font-family:inherit;color:var(--tinta);cursor:pointer;
+  }
+  .lista button:last-child{border-bottom:0}
+  .lista button[aria-selected="true"]{background:rgba(154,31,224,.09);font-weight:600;color:var(--roxo)}
+  .vazio{padding:18px 15px;color:var(--nevoa);font-size:14px;text-align:center}
+
+  /* Sucesso */
+  .ok-wrap{text-align:center;padding:34px 10px}
+  .ok-mark{width:74px;height:74px;border-radius:50%;background:rgba(18,163,123,.12);margin:0 auto 18px;display:flex;align-items:center;justify-content:center}
+  .ok-tit{font-family:"Sora";font-size:22px;font-weight:700}
+  .ok-txt{color:var(--nevoa);font-size:15px;margin-top:8px;max-width:300px;margin-left:auto;margin-right:auto}
+  .aviso{background:#FFF7E6;border:1px solid #F3DDA6;border-radius:14px;padding:14px;font-size:13.5px;color:#7A5A00;margin-top:22px;text-align:left;line-height:1.5}
+
+  .loader{display:flex;flex-direction:column;align-items:center;gap:14px;padding:70px 20px;color:var(--nevoa)}
+  .spin{width:34px;height:34px;border:3px solid var(--borda);border-top-color:var(--roxo-vivo);border-radius:50%;animation:g 1s linear infinite}
+  @keyframes g{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="loader"><div class="spin"></div><div>Carregando…</div></div>
+</div>
+
+<!-- FORA DO TELEGRAM -->
+<div id="fallback" class="hide">
+  <div class="loader">
+    <div style="font-size:40px">📲</div>
+    <div style="text-align:center;max-width:280px">Abra esta página pelo botão do bot, dentro do Telegram.</div>
+  </div>
+</div>
+
+<!-- CADASTRO -->
+<div id="screen-cadastro" class="hide">
+  <header class="topo topo-roxo">
+    <div class="eyebrow">
+      <svg class="sig" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="18" r="2.4" fill="#fff"/><path d="M7 13a7 7 0 0 1 10 0M4 9.5a12 12 0 0 1 16 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      Tel Litoral · Ilha
+    </div>
+    <div class="brand">Primeiro acesso</div>
+    <div class="sub">Identifique-se uma única vez</div>
+  </header>
+  <div class="wrap">
+    <div id="cad-banner"></div>
+    <div class="campo" style="margin-top:8px">
+      <label>Selecione seu nome</label>
+      <div class="busca">
+        <input id="cad-busca" type="text" placeholder="Digite para buscar…" autocomplete="off">
+      </div>
+      <div class="lista" id="cad-lista"><div class="vazio">Carregando técnicos…</div></div>
+    </div>
+    <button class="btn" id="cad-btn" disabled>Confirmar identificação</button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div id="screen-menu" class="hide">
+  <header class="topo topo-roxo">
+    <div class="eyebrow">
+      <svg class="sig" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="18" r="2.4" fill="#fff"/><path d="M7 13a7 7 0 0 1 10 0M4 9.5a12 12 0 0 1 16 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      Tel Litoral · Ilha
+    </div>
+    <div class="brand" id="menu-nome">–</div>
+    <div class="sub">O que você precisa hoje?</div>
+  </header>
+  <div class="wrap">
+    <div class="menu-grid" style="margin-top:12px">
+
+      <button class="menu-card menu-card-roxo" id="menu-manobra">
+        <div class="menu-icone menu-icone-roxo">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="18" r="2.4" fill="none" stroke="#7A14C9" stroke-width="2"/>
+            <path d="M7 13a7 7 0 0 1 10 0M4 9.5a12 12 0 0 1 16 0" stroke="#7A14C9" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="menu-titulo">Ilha de Manobra</div>
+          <div class="menu-desc">Solicitar comutação de fibra óptica</div>
+        </div>
+        <svg class="menu-seta" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button class="menu-card menu-card-laranja" id="menu-local-fechado">
+        <div class="menu-icone menu-icone-laranja">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#C05000" stroke-width="2" stroke-linejoin="round"/>
+            <polyline points="9 22 9 12 15 12 15 22" stroke="#C05000" stroke-width="2" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="menu-titulo">Validar Local Fechado</div>
+          <div class="menu-desc">Registrar local fechado ou endereço não localizado</div>
+        </div>
+        <svg class="menu-seta" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button class="menu-card menu-card-verde hide" id="menu-ferramental">
+        <div class="menu-icone menu-icone-verde">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="#1A7A3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="menu-titulo">Solicitar Ferramental e Revisão</div>
+          <div class="menu-desc">Pedir materiais, EPI, uniforme ou agendar revisão do veículo</div>
+        </div>
+        <svg class="menu-seta" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <button class="menu-card menu-card-azul hide" id="menu-producao">
+        <div class="menu-icone menu-icone-azul">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none">
+            <path d="M18 20V10M12 20V4M6 20v-6" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div style="min-width:0">
+          <div class="menu-titulo">Produção Automática</div>
+          <div class="menu-desc">Gerenciar técnicos e disparar relatório de produção</div>
+        </div>
+        <svg class="menu-seta" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+    </div>
+  </div>
+</div>
+
+<!-- FORMULÁRIO MANOBRA -->
+<div id="screen-form" class="hide">
+  <header class="topo topo-roxo">
+    <div class="eyebrow">
+      <svg class="sig" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="18" r="2.4" fill="#fff"/><path d="M7 13a7 7 0 0 1 10 0M4 9.5a12 12 0 0 1 16 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      Tel Litoral · Ilha Manobra
+    </div>
+    <div class="brand">Solicitar manobra</div>
+    <div class="sub">Preencha a facilidade encontrada em campo</div>
+  </header>
+  <div class="wrap">
+    <div class="id-card">
+      <div class="id-row">
+        <div class="id-av id-av-roxo" id="f-av">–</div>
+        <div style="min-width:0">
+          <div class="id-nome" id="f-nome">–</div>
+          <div class="id-tag">Você está identificado</div>
+        </div>
+      </div>
+      <div class="id-chain">
+        <div class="chip-info"><span class="k">Supervisor</span><span class="v" id="f-sup">–</span></div>
+        <div class="chip-info"><span class="k">Coordenador</span><span class="v" id="f-coord">–</span></div>
+      </div>
+    </div>
+
+    <div id="form-banner"></div>
+
+    <div class="secao-tit">Atividade</div>
+    <div class="campo" id="c-tipo">
+      <label>Tipo de atividade</label>
+      <div class="seg seg-roxo" id="seg-tipo">
+        <button type="button" data-v="Reparo">Reparo</button>
+        <button type="button" data-v="Alta">Alta</button>
+      </div>
+    </div>
+
+    <div class="secao-tit">Identificação da rede</div>
+    <div class="campo" id="c-pon"><label>PON</label><input id="i-pon" type="text" autocomplete="off"></div>
+    <div class="campo" id="c-at"><label>AT</label><input id="i-at" type="text" autocomplete="off" style="text-transform:uppercase"></div>
+    <div class="campo" id="c-cabo"><label>Cabo</label><input id="i-cabo" type="text" inputmode="numeric" autocomplete="off"></div>
+    <div class="campo" id="c-prim"><label>Primária</label><input id="i-prim" type="text" inputmode="numeric" autocomplete="off"></div>
+
+    <div class="secao-tit">Secundária</div>
+    <div class="campo" id="c-cont">
+      <label>Contagem da secundária</label>
+      <div class="grid" id="grid-cont"></div>
+    </div>
+    <div class="campo" id="c-sec"><label>Secundária utilizada</label><input id="i-sec" type="text" inputmode="numeric" autocomplete="off"></div>
+    <div class="campo" id="c-cx"><label>Número da caixa</label><input id="i-cx" type="text" autocomplete="off"></div>
+
+    <button class="btn" id="form-btn">Solicitar manobra</button>
+  </div>
+</div>
+
+<!-- ILHA FECHADA (manobra bloqueada) -->
+<div id="screen-fechado" class="hide">
+  <header class="topo" style="background:linear-gradient(135deg,#7A5A00 0%,#C99A00 100%);box-shadow:0 10px 30px -12px rgba(122,90,0,.5)">
+    <div class="eyebrow">
+      <svg class="sig" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="18" r="2.4" fill="#fff"/><path d="M7 13a7 7 0 0 1 10 0M4 9.5a12 12 0 0 1 16 0" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      Tel Litoral · Ilha Manobra
+    </div>
+    <div class="brand">Ilha fechada</div>
+    <div class="sub">Não estamos atendendo manobras agora</div>
+  </header>
+  <div class="wrap">
+    <div class="ok-wrap">
+      <div class="ok-mark" style="background:rgba(201,154,0,.13)">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none">
+          <rect x="5" y="11" width="14" height="9" rx="2" stroke="#A37700" stroke-width="2"/>
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#A37700" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="ok-tit">Ilha indisponível</div>
+      <div class="ok-txt">A ilha de manobra não está em atendimento neste momento. Tente pelo MagicTool ou acione o suporte.</div>
+      <div class="aviso" style="background:#FDECEC;border-color:#F0B5B5;color:#A11">
+        <strong>Em caso de urgência</strong>, contate seu supervisor.
+      </div>
+      <button class="btn" id="fechado-btn" style="margin-top:24px">Verificar novamente</button>
+    </div>
+  </div>
+</div>
+
+<!-- SUCESSO MANOBRA -->
+<div id="screen-sucesso" class="hide">
+  <div class="wrap">
+    <div class="ok-wrap">
+      <div class="ok-mark">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4 10-11" stroke="#12A37B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="ok-tit">Manobra solicitada</div>
+      <div class="ok-txt">O retorno chega aqui mesmo, no Telegram, assim que a ilha concluir.</div>
+      <div class="aviso">
+        <strong>Ao finalizar a atividade</strong>, registre no ZEUS o script que será enviado. O comentário deve refletir exatamente a facilidade encontrada em campo — divergências geram apontamento em fiscalização.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULÁRIO LOCAL FECHADO -->
+<div id="screen-local-fechado" class="hide">
+  <header class="topo topo-laranja">
+    <div class="eyebrow">
+      <svg class="sig" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="#fff" stroke-width="2"/><polyline points="9 22 9 12 15 12 15 22" stroke="#fff" stroke-width="2"/></svg>
+      Tel Litoral · Local Fechado
+    </div>
+    <div class="brand">Validar local fechado</div>
+    <div class="sub">Registre a ocorrência para contato com o cliente</div>
+  </header>
+  <div class="wrap">
+    <div class="id-card">
+      <div class="id-row">
+        <div class="id-av id-av-laranja" id="lf-av">–</div>
+        <div style="min-width:0">
+          <div class="id-nome" id="lf-nome">–</div>
+          <div class="id-tag">Você está identificado</div>
+        </div>
+      </div>
+      <div class="id-chain">
+        <div class="chip-info"><span class="k">Supervisor</span><span class="v" id="lf-sup">–</span></div>
+        <div class="chip-info"><span class="k">Coordenador</span><span class="v" id="lf-coord">–</span></div>
+      </div>
+    </div>
+
+    <div id="lf-banner"></div>
+
+    <div class="secao-tit">Ocorrência</div>
+
+    <div class="campo" id="lf-c-tipo">
+      <label>Tipo</label>
+      <div class="seg seg-laranja" id="lf-seg-tipo">
+        <button type="button" data-v="Local Fechado">Local Fechado</button>
+        <button type="button" data-v="Endereço não localizado">Endereço não localizado</button>
+      </div>
+    </div>
+
+    <div class="campo" id="lf-c-pon">
+      <label>PON</label>
+      <input id="lf-i-pon" type="text" autocomplete="off" placeholder="Ex: PON-001">
+    </div>
+
+    <div class="campo" id="lf-c-cliente">
+      <label>Nome do Cliente</label>
+      <input id="lf-i-cliente" type="text" autocomplete="off" placeholder="Nome completo">
+    </div>
+
+    <div class="secao-tit">Evidência</div>
+
+    <div class="campo" id="lf-c-foto">
+      <label>Foto do local</label>
+      <div class="foto-area" id="lf-foto-area">
+        <input type="file" id="lf-i-foto" accept="image/*" capture="environment">
+        <img id="lf-foto-preview" class="foto-preview" alt="Preview">
+        <div id="lf-foto-placeholder">
+          <div class="foto-icone">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" stroke="#C05000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="12" cy="13" r="4" stroke="#C05000" stroke-width="2"/>
+            </svg>
+          </div>
+          <div class="foto-txt">Toque para fotografar</div>
+          <div class="foto-sub">ou escolha da galeria</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-laranja" id="lf-form-btn">Enviar ocorrência</button>
+  </div>
+</div>
+
+<!-- SUCESSO LOCAL FECHADO -->
+<div id="screen-sucesso-lf" class="hide">
+  <div class="wrap">
+    <div class="ok-wrap">
+      <div class="ok-mark">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4 10-11" stroke="#12A37B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="ok-tit">Ocorrência registrada</div>
+      <div class="ok-txt">A ilha está tentando contato com o cliente. O retorno chega aqui no Telegram assim que houver atualização.</div>
+      <div class="aviso" style="background:#FDECEC;border-color:#F0B5B5;color:#A11">
+        ⚠️ <strong>ATENÇÃO:</strong> Registre imediatamente a RVT como <strong>Local Fechado</strong> no ZEUS para a ilha ter acesso ao contato.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PRODUÇÃO AUTOMÁTICA -->
+<div id="screen-producao" class="hide">
+  <header class="topo topo-azul">
+    <div class="eyebrow">
+      <svg class="sig" viewBox="0 0 24 24" fill="none"><path d="M18 20V10M12 20V4M6 20v-6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Tel Litoral · Produção
+    </div>
+    <div class="brand">Produção Automática</div>
+    <div class="sub">Gerencie sua equipe e dispare o relatório</div>
+  </header>
+  <div class="wrap">
+
+    <!-- Tela de identificação (primeira vez) -->
+    <div id="prod-id-block" class="hide">
+      <div class="id-card" style="border:1.5px solid rgba(37,99,235,.2)">
+        <div style="font-size:13px;font-weight:700;color:#2563eb;margin-bottom:12px">Primeira vez aqui — selecione seu nome</div>
+        <select id="prod-sup-select" style="width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--borda);font-size:14px;background:var(--card);color:var(--txt)">
+          <option value="">Selecione o supervisor...</option>
+        </select>
+        <button class="btn" id="prod-id-btn" disabled style="margin-top:12px;background:linear-gradient(135deg,#1d4ed8,#2563eb)">Confirmar identificação</button>
+      </div>
+    </div>
+
+    <!-- Card supervisor identificado -->
+    <div id="prod-header" class="hide">
+      <div class="id-card">
+        <div class="id-row">
+          <div class="id-av id-av-azul" id="prod-av">–</div>
+          <div style="min-width:0">
+            <div class="id-nome" id="prod-sup-nome">–</div>
+            <div class="id-tag">Você está identificado</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="prod-banner"></div>
+
+    <!-- Botão disparar -->
+    <button class="btn" id="prod-disparar-btn" style="background:linear-gradient(135deg,#1d4ed8,#2563eb)">📊 Disparar Produção Agora</button>
+
+    <div class="secao-tit" style="margin-top:20px">Meus Técnicos <span id="prod-count" style="font-weight:400;color:var(--nevoa);font-size:13px"></span></div>
+    <div style="font-size:12px;color:var(--nevoa);margin-bottom:12px">Técnicos marcados serão incluídos no relatório.</div>
+
+    <!-- Busca para adicionar técnico -->
+    <div class="campo" style="position:relative">
+      <input id="prod-busca" type="text" placeholder="Buscar técnico para adicionar..." autocomplete="off">
+      <div id="prod-busca-result" style="display:none;position:absolute;top:100%;left:0;right:0;background:var(--card);border:1.5px solid var(--borda);border-radius:13px;margin-top:4px;z-index:100;max-height:200px;overflow-y:auto;box-shadow:0 4px 16px rgba(0,0,0,.08)"></div>
+    </div>
+
+    <!-- Lista de técnicos -->
+    <div id="prod-lista" style="display:flex;flex-direction:column;gap:8px;padding-bottom:150px"></div>
+
+  </div>
+
+  <!-- Botão salvar fixo na base -->
+  <div style="position:fixed;bottom:0;left:0;right:0;padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 10px);background:var(--bg);border-top:1px solid var(--borda);z-index:100;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)">
+    <div id="prod-msg" style="text-align:center;font-size:13px;min-height:16px;margin-bottom:6px;color:#2563eb;font-weight:500"></div>
+    <button class="btn" id="prod-salvar-btn" style="background:linear-gradient(135deg,#1d4ed8,#2563eb)">💾 Salvar configuração</button>
+  </div>
+</div>
+
+
+<script>
+(function(){
+  "use strict";
+
+  var API            = "https://n8n.vitorolicorrea.com/webhook";
+  var URL_TECNICOS   = API + "/tecnicos";
+  var URL_IDENTIFY   = API + "/tecnico/identify";
+  var URL_CADASTRAR  = API + "/tecnico/cadastrar";
+  var URL_MANOBRA    = API + "/manobra/solicitar";
+  var URL_STATUS     = API + "/manobra/status";
+  var URL_LOCAL_FECHADO = API + "/local-fechado/solicitar";
+  var URL_CHECKLIST     = "https://checklist.rvautomacao.com.br/api.php";
+  var URL_MINIAPP       = "https://checklist.rvautomacao.com.br/miniapp.html";
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+  var TG_ID = null, INIT_DATA = "";
+  var tecnico = null;
+  var listaTecnicos = [];
+  var selCad = null;
+  var estadoManobra = { tipo: null, contagem: null };
+  var estadoLF      = { tipo: null };
+  var fotoBase64    = null;
+  var mbHandler     = null;
+
+  var SCREENS = [
+    "loading","fallback","screen-cadastro","screen-menu",
+    "screen-form","screen-fechado","screen-sucesso",
+    "screen-local-fechado","screen-sucesso-lf","screen-producao"
+  ];
+
+  // ---------- helpers ----------
+  function $(id){ return document.getElementById(id); }
+
+  function show(id){
+    SCREENS.forEach(function(s){ $(s).classList.toggle("hide", s !== id); });
+    if(tg && tg.MainButton){
+      var semCTA = ["screen-menu","screen-fechado","screen-sucesso","screen-sucesso-lf","loading","fallback"];
+      if(semCTA.indexOf(id) !== -1) tg.MainButton.hide();
+    }
+  }
+
+  function normTec(o){
+    return {
+      id_tel: o.id_tel != null ? o.id_tel : (o["ID TEL"] != null ? o["ID TEL"] : o.idTel),
+      nome:   o.nome || o.NOME || o["FUNCIONÁRIO"] || o.FUNCIONARIO || ""
+    };
+  }
+
+  function normIdent(o){
+    if(Array.isArray(o)) o = o[0] || {};
+    else if(o && typeof o === "object" && !o.cadastrado && !o.nome && !o.NOME && !o["FUNCIONÁRIO"]){
+      for(var k in o){
+        if(o[k] && typeof o[k] === "object"){
+          var inner = Array.isArray(o[k]) ? o[k][0] : o[k];
+          if(inner && (inner.cadastrado !== undefined || inner.nome || inner.NOME || inner["FUNCIONÁRIO"])){
+            o = inner; break;
+          }
+        }
+      }
+    }
+    o = o || {};
+    return {
+      cadastrado:  o.cadastrado === true || o.cadastrado === "true",
+      id_tel:      o.id_tel != null ? o.id_tel : o["ID TEL"],
+      nome:        o.nome || o.NOME || o["FUNCIONÁRIO"] || "",
+      supervisor:  o.supervisor || o["GESTOR 1"] || "",
+      coordenador: o.coordenador || o["GESTOR 2"] || "",
+      gerente:     o.gerente || o["GESTOR 3"] || "",
+      celular:     o.celular || o["CELULAR FORMS"] || ""
+    };
+  }
+
+  function iniciais(nome){
+    var p = (nome||"").trim().split(/\s+/);
+    if(!p[0]) return "–";
+    return (p[0][0] + (p.length>1 ? p[p.length-1][0] : "")).toUpperCase();
+  }
+
+  function banner(elId, msg){
+    $(elId).innerHTML = msg ? '<div class="banner"><span>⚠️</span><span>'+msg+'</span></div>' : "";
+  }
+
+  // ---------- MainButton ----------
+  function setCTA(btnId, texto, cor, handler){
+    var btn = $(btnId);
+    if(tg && tg.MainButton){
+      btn.classList.add("hide");
+      if(mbHandler) tg.MainButton.offClick(mbHandler);
+      mbHandler = handler;
+      tg.MainButton.setParams({text:texto, color:cor, text_color:"#FFFFFF"});
+      tg.MainButton.onClick(mbHandler);
+      tg.MainButton.show();
+    } else {
+      btn.classList.remove("hide");
+      btn.textContent = texto;
+      btn.onclick = handler;
+    }
+  }
+  function ctaBusy(b){
+    if(tg && tg.MainButton){ b ? tg.MainButton.showProgress() : tg.MainButton.hideProgress(); }
+  }
+  function hideCTA(){ if(tg && tg.MainButton) tg.MainButton.hide(); }
+  function haptic(t){ try{ tg.HapticFeedback.notificationOccurred(t); }catch(e){} }
+
+  // ---------- fetch ----------
+  function getJSON(url){
+    return fetch(url,{method:"GET"}).then(function(r){ return r.json(); });
+  }
+  function postJSON(url, body){
+    return fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){ return r.json(); });
+  }
+
+  // ===================== BOOT =====================
+  function boot(){
+    if(!tg){ show("fallback"); return; }
+    tg.ready(); tg.expand();
+    try{ tg.setHeaderColor("#5A0A8C"); tg.setBackgroundColor("#F4F2F8"); }catch(e){}
+    var u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+    TG_ID = u && u.id;
+    INIT_DATA = tg.initData || "";
+    if(!TG_ID){ show("fallback"); return; }
+
+    getJSON(URL_IDENTIFY + "?telegram_id=" + encodeURIComponent(TG_ID))
+      .then(function(res){
+        var d = normIdent(res || {});
+        if(d.cadastrado && d.nome){ tecnico = d; abrirMenu(); }
+        else { abrirCadastro(); }
+      })
+      .catch(function(){ abrirCadastro(); });
+  }
+
+  // ===================== CADASTRO =====================
+  function abrirCadastro(){
+    show("screen-cadastro");
+    setCTA("cad-btn","Confirmar identificação","#7A14C9", confirmarCadastro);
+    $("cad-btn").disabled = true;
+    if(tg && tg.MainButton) tg.MainButton.hide();
+    banner("cad-banner","");
+
+    getJSON(URL_TECNICOS).then(function(res){
+      function acharArray(x){
+        if(Array.isArray(x)) return x;
+        if(x && typeof x === "object"){ for(var k in x){ var r=acharArray(x[k]); if(r) return r; } }
+        return null;
+      }
+      var arr = acharArray(res);
+      if(!arr && res && typeof res==="object" && (res["ID TEL"]||res.id_tel||res.NOME||res.nome)) arr=[res];
+      arr = arr || [];
+      listaTecnicos = arr.map(normTec).filter(function(t){ return t.id_tel!=null && t.nome; });
+      if(!listaTecnicos.length){
+        var dump = JSON.stringify(res,null,2);
+        if(dump && dump.length>1200) dump=dump.slice(0,1200)+"\n... (cortado)";
+        $("cad-lista").innerHTML='<div class="vazio" style="text-align:left;font-family:ui-monospace,monospace;font-size:11px;background:#1A1626;color:#9AE6B4;padding:14px;border-radius:8px;white-space:pre-wrap;word-break:break-all;">⚠ Não consegui interpretar a lista. Mande este print:\n\n'+(dump||'(vazio)')+'</div>';
+      } else { renderLista(""); }
+    }).catch(function(e){
+      $("cad-lista").innerHTML='<div class="vazio">Falha de rede ao carregar técnicos. Feche e abra novamente.<br><br><small>'+(e&&e.message?e.message:'')+'</small></div>';
+    });
+
+    $("cad-busca").oninput = function(){ renderLista(this.value); };
+  }
+
+  function renderLista(filtro){
+    var f=(filtro||"").toUpperCase().trim();
+    var itens=listaTecnicos.filter(function(t){ return t.nome.toUpperCase().indexOf(f)!==-1; });
+    var box=$("cad-lista");
+    if(!itens.length){ box.innerHTML='<div class="vazio">Nenhum técnico encontrado.</div>'; return; }
+    box.innerHTML="";
+    itens.slice(0,80).forEach(function(t){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=t.nome;
+      b.setAttribute("aria-selected", selCad&&String(selCad.id_tel)===String(t.id_tel)?"true":"false");
+      b.onclick=function(){
+        selCad=t;
+        Array.prototype.forEach.call(box.children,function(c){ c.setAttribute("aria-selected","false"); });
+        b.setAttribute("aria-selected","true");
+        $("cad-btn").disabled=false;
+        if(tg&&tg.MainButton){ tg.MainButton.show(); }
+        haptic("warning");
+      };
+      box.appendChild(b);
+    });
+  }
+
+  function confirmarCadastro(){
+    if(!selCad) return;
+    ctaBusy(true); $("cad-btn").disabled=true;
+    postJSON(URL_CADASTRAR,{telegram_id:String(TG_ID),id_tel:selCad.id_tel,initData:INIT_DATA})
+      .then(function(res){
+        var d=normIdent(res||{});
+        ctaBusy(false);
+        if(d.nome){ tecnico=d; haptic("success"); abrirMenu(); }
+        else { erroCad("Cadastro não confirmado. Tente novamente."); }
+      })
+      .catch(function(){ ctaBusy(false); erroCad("Falha de conexão. Tente novamente."); });
+  }
+  function erroCad(m){ banner("cad-banner",m); $("cad-btn").disabled=false; haptic("error"); }
+
+  // ===================== MENU =====================
+  function abrirMenu(){
+    show("screen-menu");
+    hideCTA();
+    $("menu-nome").textContent = tecnico.nome.split(" ")[0];
+
+    // Handler manobra (sempre visível)
+    $("menu-manobra").onclick = function(){
+      haptic("warning");
+      show("loading");
+      getJSON(URL_STATUS).then(function(res){
+        var aberto=false, r=res;
+        if(Array.isArray(r)) r=r[0]||{};
+        if(r&&typeof r==="object"){
+          if(typeof r.aberto!=="undefined") aberto=(r.aberto===true||r.aberto==="true");
+          else{ for(var k in r){ var v=r[k]; if(v&&typeof v==="object"){ var inner=Array.isArray(v)?v[0]:v; if(inner&&typeof inner.aberto!=="undefined"){ aberto=(inner.aberto===true||inner.aberto==="true"); break; } } } }
+        }
+        if(!aberto){ abrirFechado(); return; }
+        abrirFormManobra();
+      }).catch(function(){ abrirFormManobra(); });
+    };
+
+    // Oculta cards condicionais enquanto carrega permissões
+    $("menu-local-fechado").classList.add("hide");
+    $("menu-ferramental").classList.add("hide");
+    $("menu-producao").classList.add("hide");
+
+    // Busca todas as permissões de uma vez
+    fetch(URL_CHECKLIST + "?acao=meus_acessos&chat_id=" + encodeURIComponent(String(TG_ID)))
+      .then(function(r){ return r.json(); })
+      .then(function(acessos){
+        if(acessos.local_fechado){
+          $("menu-local-fechado").classList.remove("hide");
+          $("menu-local-fechado").onclick = function(){
+            haptic("warning");
+            abrirFormLocalFechado();
+          };
+        }
+        if(acessos.checklist){
+          $("menu-ferramental").classList.remove("hide");
+          $("menu-ferramental").onclick = function(){
+            haptic("warning");
+            window.location.replace(URL_MINIAPP + '?tgid=' + encodeURIComponent(String(TG_ID)));
+          };
+        }
+        if(acessos.producao){
+          $("menu-producao").classList.remove("hide");
+          $("menu-producao").onclick = function(){
+            haptic("warning");
+            abrirProducao();
+          };
+        }
+      })
+      .catch(function(){
+        // Falha silenciosa — mostra só manobra
+      });
+  }
+
+  // ===================== MANOBRA =====================
+  function abrirFechado(){
+    show("screen-fechado");
+    $("fechado-btn").onclick = function(){
+      $("fechado-btn").disabled=true;
+      $("fechado-btn").textContent="Verificando...";
+      show("loading");
+      setTimeout(function(){ abrirMenu(); }, 200);
+    };
+  }
+
+  function abrirFormManobra(){
+    show("screen-form");
+    banner("form-banner","");
+    estadoManobra = { tipo: null, contagem: null };
+    $("f-av").textContent   = iniciais(tecnico.nome);
+    $("f-nome").textContent = tecnico.nome;
+    $("f-sup").textContent  = tecnico.supervisor || "–";
+    $("f-coord").textContent= tecnico.coordenador || "–";
+
+    // limpa campos
+    ["i-pon","i-at","i-cabo","i-prim","i-sec","i-cx"].forEach(function(id){ $(id).value=""; });
+
+    var seg=$("seg-tipo");
+    Array.prototype.forEach.call(seg.children,function(b){
+      b.setAttribute("aria-pressed","false");
+      b.onclick=function(){
+        estadoManobra.tipo=b.getAttribute("data-v");
+        Array.prototype.forEach.call(seg.children,function(c){ c.setAttribute("aria-pressed","false"); });
+        b.setAttribute("aria-pressed","true");
+        $("c-tipo").classList.remove("invalido");
+      };
+    });
+
+    var opts=["1 - 8","9 - 16","17 - 24","25 - 32","33 - 40","41 - 48","49 - 56","57 - 64"];
+    var grid=$("grid-cont"); grid.innerHTML="";
+    opts.forEach(function(o){
+      var b=document.createElement("button");
+      b.type="button"; b.textContent=o; b.setAttribute("aria-pressed","false");
+      b.onclick=function(){
+        estadoManobra.contagem=o;
+        Array.prototype.forEach.call(grid.children,function(c){ c.setAttribute("aria-pressed","false"); });
+        b.setAttribute("aria-pressed","true");
+        $("c-cont").classList.remove("invalido");
+      };
+      grid.appendChild(b);
+    });
+
+    setCTA("form-btn","Solicitar manobra","#7A14C9",enviarManobra);
+  }
+
+  function enviarManobra(){
+    banner("form-banner","");
+    var dados={
+      tipo_atividade:estadoManobra.tipo,
+      pon:  $("i-pon").value.trim(),
+      at:   $("i-at").value.trim().toUpperCase(),
+      cabo: $("i-cabo").value.trim(),
+      primaria: $("i-prim").value.trim(),
+      contagem: estadoManobra.contagem,
+      secundaria: $("i-sec").value.trim(),
+      caixa: $("i-cx").value.trim()
+    };
+    var mapa={tipo_atividade:"c-tipo",pon:"c-pon",at:"c-at",cabo:"c-cabo",primaria:"c-prim",contagem:"c-cont",secundaria:"c-sec",caixa:"c-cx"};
+    var faltando=false;
+    for(var k in mapa){ var vazio=!dados[k]; $(mapa[k]).classList.toggle("invalido",vazio); if(vazio) faltando=true; }
+    if(faltando){ banner("form-banner","Preencha todos os campos destacados."); haptic("error"); return; }
+
+    var payload=Object.assign({telegram_id:String(TG_ID),initData:INIT_DATA},dados);
+    ctaBusy(true);
+    postJSON(URL_MANOBRA,payload)
+      .then(function(res){
+        ctaBusy(false);
+        var r=res; if(Array.isArray(r)) r=r[0]||{};
+        if(r&&r.ok===false){
+          haptic("error");
+          if(r.motivo==="fechado"){ hideCTA(); abrirFechado(); }
+          else { banner("form-banner","Não foi possível enviar a manobra. Tente novamente."); }
+          return;
+        }
+        hideCTA(); haptic("success"); show("screen-sucesso");
+      })
+      .catch(function(){ ctaBusy(false); banner("form-banner","Falha ao enviar. Verifique a conexão e tente novamente."); haptic("error"); });
+  }
+
+  // ===================== LOCAL FECHADO =====================
+  function abrirFormLocalFechado(){
+    show("screen-local-fechado");
+    banner("lf-banner","");
+    estadoLF = { tipo: null };
+    fotoBase64 = null;
+
+    $("lf-av").textContent   = iniciais(tecnico.nome);
+    $("lf-nome").textContent = tecnico.nome;
+    $("lf-sup").textContent  = tecnico.supervisor || "–";
+    $("lf-coord").textContent= tecnico.coordenador || "–";
+
+    // limpa campos
+    $("lf-i-pon").value="";
+    $("lf-i-cliente").value="";
+    $("lf-foto-preview").style.display="none";
+    $("lf-foto-placeholder").style.display="";
+    $("lf-i-foto").value="";
+
+    // segmented
+    var seg=$("lf-seg-tipo");
+    Array.prototype.forEach.call(seg.children,function(b){
+      b.setAttribute("aria-pressed","false");
+      b.onclick=function(){
+        estadoLF.tipo=b.getAttribute("data-v");
+        Array.prototype.forEach.call(seg.children,function(c){ c.setAttribute("aria-pressed","false"); });
+        b.setAttribute("aria-pressed","true");
+        $("lf-c-tipo").classList.remove("invalido");
+      };
+    });
+
+    // foto
+    var input=$("lf-i-foto");
+    var preview=$("lf-foto-preview");
+    var placeholder=$("lf-foto-placeholder");
+    var area=$("lf-foto-area");
+
+    // remove listeners antigos clonando
+    var novoInput=input.cloneNode(true);
+    input.parentNode.replaceChild(novoInput,input);
+    input=novoInput;
+
+    area.onclick=function(e){ if(e.target!==input) input.click(); };
+    input.onclick=function(e){ e.stopPropagation(); };
+
+    input.onchange=function(e){
+      var file=e.target.files&&e.target.files[0];
+      if(!file) return;
+      var reader=new FileReader();
+      reader.onload=function(ev){
+        var img=new Image();
+        img.onload=function(){
+          var MAX=1280, w=img.width, h=img.height;
+          if(w>MAX||h>MAX){ if(w>h){ h=Math.round(h*MAX/w); w=MAX; } else { w=Math.round(w*MAX/h); h=MAX; } }
+          var canvas=document.createElement("canvas"); canvas.width=w; canvas.height=h;
+          canvas.getContext("2d").drawImage(img,0,0,w,h);
+          fotoBase64=canvas.toDataURL("image/jpeg",0.82).split(",")[1];
+          preview.src=canvas.toDataURL("image/jpeg",0.82);
+          preview.style.display="block";
+          placeholder.style.display="none";
+          $("lf-c-foto").classList.remove("invalido");
+        };
+        img.src=ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    setCTA("lf-form-btn","Enviar ocorrência","#C05000",enviarLocalFechado);
+  }
+
+  function enviarLocalFechado(){
+    banner("lf-banner","");
+    var pon=$("lf-i-pon").value.trim();
+    var cliente=$("lf-i-cliente").value.trim();
+
+    var erros=false;
+    function valida(campoId,ok){ $(campoId).classList.toggle("invalido",!ok); if(!ok) erros=true; }
+    valida("lf-c-tipo",   !!estadoLF.tipo);
+    valida("lf-c-pon",    !!pon);
+    valida("lf-c-cliente",!!cliente);
+    valida("lf-c-foto",   !!fotoBase64);
+    if(erros){ banner("lf-banner","Preencha todos os campos destacados."); haptic("error"); return; }
+
+    var payload={
+      telegram_id:  String(TG_ID),
+      initData:     INIT_DATA,
+      tipo:         estadoLF.tipo,
+      pon:          pon,
+      nome_cliente: cliente,
+      foto_base64:  fotoBase64
+    };
+    ctaBusy(true);
+    postJSON(URL_LOCAL_FECHADO,payload)
+      .then(function(res){
+        ctaBusy(false);
+        var r=res; if(Array.isArray(r)) r=r[0]||{};
+        if(r&&r.ok===false){
+          haptic("error");
+          banner("lf-banner",r.mensagem||"Não foi possível enviar. Tente novamente.");
+          return;
+        }
+        hideCTA(); haptic("success"); show("screen-sucesso-lf");
+      })
+      .catch(function(){ ctaBusy(false); banner("lf-banner","Falha ao enviar. Verifique a conexão e tente novamente."); haptic("error"); });
+  }
+
+  boot();
+
+  // ===================== PRODUÇÃO =====================
+  var _prodTecnicos = [];
+  var _prodSupIdtel = null;
+  var _prodSupNome  = null;
+
+  function abrirProducao(){
+    show("screen-producao");
+    hideCTA();
+    _prodTecnicos = [];
+    _prodSupIdtel = null;
+    _prodSupNome  = null;
+    $("prod-msg").textContent = "";
+    $("prod-busca").value = "";
+    $("prod-busca-result").style.display = "none";
+    $("prod-banner").innerHTML = "";
+
+    $("prod-disparar-btn").onclick = function(){
+      if(!_prodSupIdtel){ $("prod-msg").textContent = "Identifique-se primeiro."; return; }
+      var btn = $("prod-disparar-btn");
+      btn.disabled = true;
+      var orig = btn.textContent;
+      btn.textContent = "⏳ Disparando...";
+      $("prod-msg").textContent = "";
+      fetch("https://n8n.vitorolicorrea.com/webhook/producao-disparar", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          supervisor_idtel: _prodSupIdtel,
+          supervisor_nome:  _prodSupNome,
+          telegram_chat_id: String(TG_ID)
+        })
+      })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        btn.disabled = false;
+        btn.textContent = orig;
+        $("prod-msg").textContent = (d && d.ok) ? "✅ Produção disparada! Aguarde a mensagem no Telegram." : "❌ Erro ao disparar.";
+      })
+      .catch(function(){
+        btn.disabled = false;
+        btn.textContent = orig;
+        $("prod-msg").textContent = "❌ Erro de conexão.";
+      });
+    };
+
+    $("prod-salvar-btn").onclick = salvarTecnicosProducao;
+
+    $("prod-busca").oninput = function(){
+      var q = this.value.trim();
+      if(q.length < 2){ $("prod-busca-result").style.display = "none"; return; }
+      fetch(URL_CHECKLIST + "?acao=buscar_tecnicos_fttx&q=" + encodeURIComponent(q))
+        .then(function(r){ return r.json(); })
+        .then(function(lista){
+          var el = $("prod-busca-result");
+          if(!lista || !lista.length){ el.style.display = "none"; return; }
+          el.innerHTML = "";
+          lista.forEach(function(t){
+            var div = document.createElement("div");
+            div.textContent = t.nome;
+            div.style.cssText = "padding:11px 14px;cursor:pointer;font-size:14px;border-bottom:1px solid var(--borda);color:var(--txt)";
+            div.onclick = function(){
+              adicionarTecnicoProducao(t);
+              $("prod-busca").value = "";
+              el.style.display = "none";
+            };
+            el.appendChild(div);
+          });
+          el.style.display = "block";
+        });
+    };
+
+    // Verifica se supervisor já está identificado
+    fetch(URL_CHECKLIST + "?acao=producao_supervisor&chat_id=" + encodeURIComponent(String(TG_ID)))
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.supervisor_idtel){
+          _prodSupIdtel = d.supervisor_idtel;
+          _prodSupNome  = d.supervisor_nome;
+          $("prod-id-block").classList.add("hide");
+          $("prod-header").classList.remove("hide");
+          $("prod-sup-nome").textContent = d.supervisor_nome;
+          var palavras = (d.supervisor_nome||"").split(" ");
+          $("prod-av").textContent = (palavras[0]?.[0]||"") + (palavras[palavras.length-1]?.[0]||"");
+          carregarTecnicosProducao();
+        } else {
+          $("prod-header").classList.add("hide");
+          $("prod-id-block").classList.remove("hide");
+          carregarSupervisoresProducao();
+        }
+      })
+      .catch(function(){
+        $("prod-header").classList.add("hide");
+        $("prod-id-block").classList.remove("hide");
+        carregarSupervisoresProducao();
+      });
+  }
+
+  function carregarSupervisoresProducao(){
+    fetch(URL_CHECKLIST + "?acao=supervisores_fttx")
+      .then(function(r){ return r.json(); })
+      .then(function(lista){
+        var sel = $("prod-sup-select");
+        sel.innerHTML = "<option value=''>Selecione o supervisor...</option>";
+        (lista || []).forEach(function(s){
+          var opt = document.createElement("option");
+          opt.value = s.id_tel;
+          opt.textContent = s.nome;
+          opt.setAttribute("data-nome", s.nome);
+          sel.appendChild(opt);
+        });
+        sel.onchange = function(){ $("prod-id-btn").disabled = !this.value; };
+        $("prod-id-btn").onclick = function(){
+          var idtel = sel.value;
+          var nome  = sel.options[sel.selectedIndex].getAttribute("data-nome");
+          if(!idtel) return;
+          fetch(URL_CHECKLIST + "?acao=producao_identificar", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({ supervisor_idtel: idtel, supervisor_nome: nome, telegram_chat_id: String(TG_ID) })
+          })
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            if(d && d.ok){
+              _prodSupIdtel = idtel;
+              _prodSupNome  = nome;
+              $("prod-id-block").classList.add("hide");
+              $("prod-header").classList.remove("hide");
+              $("prod-sup-nome").textContent = nome;
+              var palavras2 = (nome||"").split(" ");
+              $("prod-av").textContent = (palavras2[0]?.[0]||"") + (palavras2[palavras2.length-1]?.[0]||"");
+              carregarTecnicosProducao();
+            }
+          });
+        };
+      });
+  }
+
+  function carregarTecnicosProducao(){
+    fetch(URL_CHECKLIST + "?acao=producao_tecnicos&chat_id=" + encodeURIComponent(String(TG_ID)))
+      .then(function(r){ return r.json(); })
+      .then(function(lista){
+        _prodTecnicos = lista || [];
+        renderTecnicosProducao();
+      });
+  }
+
+  function renderTecnicosProducao(){
+    var el = $("prod-lista");
+    el.innerHTML = "";
+    var ativos = _prodTecnicos.filter(function(t){ return Number(t.ativo) === 1; }).length;
+    $("prod-count").textContent = "(" + ativos + " ativos)";
+    _prodTecnicos.forEach(function(t, idx){
+      var div = document.createElement("div");
+      div.className = "chip-info";
+      div.style.cssText = "display:flex;align-items:center;gap:12px;cursor:pointer";
+      div.onclick = function(){
+        check.checked = !check.checked;
+        _prodTecnicos[idx].ativo = check.checked ? 1 : 0;
+        var a = _prodTecnicos.filter(function(x){ return Number(x.ativo) === 1; }).length;
+        $("prod-count").textContent = "(" + a + " ativos)";
+      };
+      var check = document.createElement("input");
+      check.type = "checkbox";
+      check.checked = Number(t.ativo) === 1;
+      check.style.cssText = "width:18px;height:18px;accent-color:#2563eb;flex-shrink:0;pointer-events:none";
+      var nome = document.createElement("span");
+      nome.textContent = t.tecnico_nome;
+      nome.className = "v";
+      nome.style.cssText = "font-size:14px;flex:1;font-weight:500";
+      div.appendChild(check);
+      div.appendChild(nome);
+      el.appendChild(div);
+    });
+  }
+
+  function adicionarTecnicoProducao(t){
+    var existe = _prodTecnicos.some(function(x){ return String(x.tecnico_idtel) === String(t.id_tel); });
+    if(existe){ $("prod-msg").textContent = t.nome + " já está na lista."; return; }
+    _prodTecnicos.push({ tecnico_idtel: t.id_tel, tecnico_nome: t.nome, ativo: 1, customizado: 1 });
+    renderTecnicosProducao();
+    $("prod-msg").textContent = "";
+  }
+
+  function salvarTecnicosProducao(){
+    if(!_prodSupIdtel){ $("prod-msg").textContent = "Identifique-se primeiro."; return; }
+    var btn = $("prod-salvar-btn");
+    btn.disabled = true;
+    var orig = btn.textContent;
+    btn.textContent = "Salvando...";
+    fetch(URL_CHECKLIST + "?acao=producao_salvar", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ chat_id: String(TG_ID), tecnicos: _prodTecnicos })
+    })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      btn.disabled = false;
+      btn.textContent = orig;
+      $("prod-msg").textContent = (d && d.ok) ? "✅ Configuração salva!" : "❌ Erro ao salvar.";
+    })
+    .catch(function(){
+      btn.disabled = false;
+      btn.textContent = orig;
+      $("prod-msg").textContent = "❌ Erro de conexão.";
+    });
+  }
+
+})();
+
+
+</script>
+</body>
+</html>
